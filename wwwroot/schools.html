@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Қай оқу орнын бітіргендердің жұмыспен қамтылуы</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f7fbff; color:#012a4a; padding:20px; }
+    header { text-align:center; margin-bottom:20px; }
+    .container { max-width:1000px; margin:0 auto; background:white; padding:20px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    table { width:100%; border-collapse:collapse; margin-top:18px; }
+    th, td { padding:10px 12px; border-bottom:1px solid #e6eef7; text-align:left; }
+    th { background:#f0f8ff; }
+    .back { display:inline-block; margin-top:10px; padding:8px 12px; background:#0077b6; color:white; border-radius:6px; text-decoration:none; }
+    .chart-wrap { width:100%; height:380px; margin-top:8px; }
+    @media (max-width:600px){ .chart-wrap{height:240px} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Қай оқу орнын бітіргендердің жұмыспен қамтылуы</h1>
+    <p>Оқу орындары бойынша түлектердің жұмысқа орналасу ықтималдығын көрсететін қысқаша көрініс.</p>
+  </header>
+  <div class="container">
+    <a class="back" href="/">← Басты бетке</a>
+
+    <div class="chart-wrap">
+      <canvas id="schoolsChart"></canvas>
+    </div>
+
+    <h3 style="margin-top:18px">Мысал кесте — оқу орны бойынша жұмысқа орналасу ықтималдығы</h3>
+    <table>
+      <thead>
+        <tr><th>Оқу орны</th><th>Мамандандыру</th><th>Жұмысқа орналасу ықтималдығы</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Маңғыстау Техникалық Университеті</td><td>Инженерия</td><td>87%</td></tr>
+        <tr><td>Ақтау Техникалық Колледжі</td><td>Мұнай-газ</td><td>82%</td></tr>
+        <tr><td>Астана IT Академиясы (филиал)</td><td>IT</td><td>75%</td></tr>
+        <tr><td>Маңғыстау Басқару Мектебі</td><td>Экономика</td><td>63%</td></tr>
+        <tr><td>Жергілікті ауыл шаруашылығы колледжі</td><td>Ауыл шаруашылығы</td><td>58%</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:12px; color:#33475b;">Ескерту: кестедегі мәндер мысал ретінде қойылған. Нағыз деректерді енгізу үшін API немесе CSV/DB жұптауын қосыңыз.</p>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('schoolsChart').getContext('2d');
+    const labels = ['Маңғыстау Техн.Университеті','Ақтау Тех.Колледжі','Астана IT Академиясы','Маңғыстау Басқару Мектебі','Ауыл шаруашылығы колледжі'];
+    const data = [87,82,75,63,58];
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Жұмысқа орналасу ықтималдығы (%)',
+          data,
+          backgroundColor: ['#0077b6','#0096c7','#00b4d8','#48cae4','#90e0ef'],
+          borderColor: '#036994',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: { y: { beginAtZero:true, max:100 } },
+        responsive: true,
+        plugins: { legend: { display: false } }
+      }
+    });
+  </script>
+</body>
+</html>

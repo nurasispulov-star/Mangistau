@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Инвестициялық мүмкіндіктер — Маңғыстау</title>
+  <link rel="stylesheet" href="/css/site.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f8feff; color:#023047; padding:28px; }
+    .top { display:flex; gap:12px; align-items:center; margin-bottom:18px; }
+    .card { background:white; border-radius:10px; padding:18px; box-shadow:0 10px 30px rgba(2,45,75,0.06); margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns: 1fr 360px; gap:18px; }
+    .btn { background:#0077b6; color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+    .pill { display:inline-block; background:#e6f7ff; color:#005b8a; padding:6px 10px; border-radius:20px; margin-right:8px; }
+    table { width:100%; border-collapse:collapse; }
+    table th, table td { padding:8px 10px; border-bottom:1px solid #eef7fb; text-align:left; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <button id="backBtn" style="background:transparent; border:1px solid rgba(0,0,0,0.06); padding:8px 12px; border-radius:8px; cursor:pointer;">← Артқа</button>
+    <h1 style="margin:0 0 0 8px; font-size:22px;">Инвестициялық мүмкіндіктер</h1>
+    <div style="flex:1"></div>
+    <a href="/partners.html" style="text-decoration:none"><button class="btn">Серіктес болу</button></a>
+  </div>
+
+  <div class="grid">
+    <main>
+      <div class="card">
+        <h2>Аймақ үшін басым жобалар</h2>
+        <p>Маңғыстауда инвесторларға арналған жоғары әлеуетті бағыттар мен жобалардың тізімі. Әр жоба бойынша болжамды өсім қарқыны берілген.</p>
+        <ul>
+          <li><span class="pill">1</span><strong>Энергетикалық инфрақұрылым</strong> — кеңею және қайта жаңарту (инфрақұрылым-жобалар, жел/газ қондырғылары).</li>
+          <li><span class="pill">2</span><strong>Мұнай-газ технологиялары</strong> — кадрлар, қызметтер және инфрақұрылым қолдауы.</li>
+          <li><span class="pill">3</span><strong>IT және цифрландыру</strong> — тарту: стажировкалар, дата-орталықтар, стартап-инкубаторлар.</li>
+          <li><span class="pill">4</span><strong>Логистика және транзит</strong> — қойма кешендері және мультимодальды терминалдар.</li>
+          <li><span class="pill">5</span><strong>Туризм және қонақжайлылық</strong> — экотуризм, сервис инфрақұрылымы.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Жобалар мен болжамды өсу</h3>
+        <div style="position:relative; height:260px; margin-bottom:12px;"><canvas id="growthChart"></canvas></div>
+        <table>
+          <thead><tr><th>Жоба/Сала</th><th>Болжамды өсу (%)</th><th>Қысқаша сипаттамасы</th></tr></thead>
+          <tbody>
+            <tr><td>Энергетика</td><td>35%</td><td>Инфрақұрылымды жаңарту және таза энергия жобалары.</td></tr>
+            <tr><td>Мұнай-газ қызметтері</td><td>18%</td><td>Жабдықтау және қызмет көрсету компаниялары.</td></tr>
+            <tr><td>IT</td><td>45%</td><td>Цифрлық сервистер мен платформа-жобалар.</td></tr>
+            <tr><td>Логистика</td><td>22%</td><td>Қойма, тасымалдау және өңдеу қуаттары.</td></tr>
+            <tr><td>Туризм</td><td>28%</td><td>Жергілікті туристік инфрақұрылым мен қызметтер.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Инвестицияларға арналған қадамдар</h3>
+        <ol>
+          <li>Жоба сипаттамасын жіберіңіз.</li>
+          <li>Бізбен бірлескен талқылау және локальдік бағалау.</li>
+          <li>Серіктестік мүмкіндіктерін анықтау және пилот жүргізу.</li>
+        </ol>
+      </div>
+    </main>
+
+    <aside>
+      <div class="card">
+        <h3>Негізгі контакт</h3>
+        <p><strong>Инвестициялар бөлімі:</strong></p>
+        <p>invest@mangystau.kz</p>
+        <p>+7 (7122) 555-010</p>
+      </div>
+
+      <div class="card">
+        <h3>Қаржыландыру опциялары</h3>
+        <p>Қаржыландыру: мемлекеттік гранттар, жергілікті инвестициялық қорлар, жеке капитал.</p>
+      </div>
+
+      <div class="card">
+        <h3>Тез сілтемелер</h3>
+        <p><a href="/partners.html">Серіктестер парақшасы</a></p>
+        <p><a href="/index.html#charts">Статистика және графиктер</a></p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Энергетика','Мұнай-газ','IT','Логистика','Туризм'],
+        datasets: [{ label:'Болжамды өсу %', data:[35,18,45,22,28], backgroundColor:['#0077b6','#00a3d7','#2a9d8f','#ffb703','#f77f00'] }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, max:60 } } }
+    });
+
+    // Reliable back navigation: use history if available, otherwise go to index
+    document.getElementById('backBtn').addEventListener('click', () => {
+      try {
+        // If there's a real history to go back to, use it
+        if (window.history.length > 1 && document.referrer) {
+          window.history.back();
+          return;
+        }
+      } catch (e) {
+        // ignore
+      }
+      // Fallback: navigate to homepage
+      window.location.href = '/index.html';
+    });
+  </script>
+</body>
+</html>

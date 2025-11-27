@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ынтымақтастық — Маңғыстау Жұмыс Нарығы</title>
+  <link rel="stylesheet" href="/css/site.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f6fbff; color:#012a4a; padding:30px; }
+    .hero { background: linear-gradient(90deg,#0077b6,#00a3d7); color:white; padding:40px; border-radius:12px; text-align:center; }
+    .container { max-width:1000px; margin:24px auto; }
+    .card { background:white; border-radius:10px; padding:18px; box-shadow:0 8px 30px rgba(2,45,75,0.06); margin-bottom:18px; }
+    .grid { display:grid; grid-template-columns: 1fr 320px; gap:18px; align-items:start; }
+    .partner-list li { margin-bottom:8px; }
+    .cta { text-align:center; margin-top:12px; }
+    .btn { background:#0077b6; color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+    form input, form textarea { width:100%; padding:10px; border:1px solid #e6f3fb; border-radius:6px; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex; gap:12px; align-items:center; justify-content:space-between;">
+      <div>
+        <button onclick="history.back()" style="background:transparent; border:1px solid rgba(0,0,0,0.06); padding:8px 12px; border-radius:8px; cursor:pointer;">← Артқа</button>
+        <a href="/index.html" style="margin-left:8px; font-size:13px; color:#006799; text-decoration:none;">(Негізгі бет)</a>
+      </div>
+      <div style="flex:1"></div>
+    </div>
+    <div class="hero">
+      <h1>Ынтымақтастық және серіктестер</h1>
+      <p>Жергілікті билік, оқу орындары және бизнес-партнерлермен бірлескен жобалар.</p>
+    </div>
+
+    <div class="grid" style="margin-top:20px;">
+      <div>
+        <div class="card">
+          <h3>Біздің ұсыныстар</h3>
+          <p>Портал аймақтағы жұмыс орындарын дамытуға бағытталған жобаларды іске асыру үшін әртүрлі серіктестік форматтарын ұсынады:</p>
+          <ul class="partner-list">
+            <li><strong>Жоба-тіпті серіктестік:</strong> мемлекеттік органдар және өнеркәсіптік компаниялармен бірлескен пилоттар.</li>
+            <li><strong>Біліммен интеграция:</strong> оқу орындары арқылы стажировка және тағылымдама бағдарламалары.</li>
+            <li><strong>Деректер-обмен:</strong> оқу орындары мен әкімдіктерге арналған аналитикалық есептер.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Қазіргі серіктестер</h3>
+          <p>Бізбен ынтымақтасқан бастамалар (мысал ретінде):</p>
+          <ul>
+            <li>Ақтау қаласының әкімдігі — инфрақұрылым және кадрлау</li>
+            <li>Оқу орталығы «Маңғыстау IT» — стажировка бағдарламасы</li>
+            <li>Логистика компаниясы «ҚР Тасымалы» — кадр тарту және оқыту</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Бірге қалай жұмыс істеуге болады</h3>
+          <ol>
+            <li>Қысқаша жоба сипаттамасын дайындаңыз.</li>
+            <li>Бізге төмендегі форма арқылы өтініш жіберіңіз.</li>
+            <li>Біз ұсынысыңызды қарап, 7 жұмыс күні ішінде кері байланыс береміз.</li>
+          </ol>
+          <div class="cta"><button class="btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Сұрау жіберу</button></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Жылдам байланыс</h3>
+          <p>Тікелей сұрақтар үшін:</p>
+          <p><strong>Электрондық пошта:</strong> partners@mangystau.kz</p>
+          <p><strong>Телефон:</strong> +7 (7122) 123-456</p>
+        </div>
+
+        <div class="card">
+          <h3>Байланыс формасы</h3>
+          <form id="contact" onsubmit="handleContact(event)">
+            <input type="text" id="org" placeholder="Ұйым атауы / аты-жөні" required />
+            <input type="email" id="email" placeholder="Электрондық пошта" required />
+            <input type="text" id="subject" placeholder="Қысқаша тақырып" required />
+            <textarea id="message" rows="5" placeholder="Жоба немесе өтініш туралы қысқаша сипаттама" required></textarea>
+            <button class="btn" type="submit">Жіберу</button>
+          </form>
+          <p style="font-size:13px; color:#555; margin-top:8px;">(Бұл форма клиент жақта өңделеді; нақты интеграция үшін сервер жағына жіберу қажет.)</p>
+        </div>
+      </aside>
+    </div>
+
+    <div style="text-align:center; margin-top:30px; color:#666;">&copy; 2025 Маңғыстау Жұмыс Нарығы</div>
+  </div>
+
+  <script>
+    function handleContact(e) {
+      e.preventDefault();
+      const org = document.getElementById('org').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if (!org || !email || !subject || !message) return alert('Барлық өрістерді толтырыңыз.');
+      // For now, just show a confirmation and reset the form (client-side only)
+      alert('Сіздің өтінішіңіз қабылданды. Біз жақында байланысамыз.');
+      document.getElementById('contact').reset();
+    }
+  </script>
+</body>
+</html>

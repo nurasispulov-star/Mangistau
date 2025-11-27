@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Маңғыстау Жұмыс Нарығы</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <style>
+    :root {
+      --primary: #0077b6;
+      --dark: #012a4a;
+      --light: #f1f1f1;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--light);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark-mode {
+      background-color: #121212;
+      color: #eee;
+    }
+    /* Hero header: changed to light blue and reduced size */
+    header.hero {
+      background: #caf0f8; /* ашық көк (light blue) */
+      color: var(--dark);
+      text-align: center;
+      padding: 50px 20px; /* smaller vertical space */
+    }
+    header.hero h1 {
+      font-size: 32px; /* reduced from 48 */
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+    header.hero p {
+      font-size: 16px;
+      max-width: 700px;
+      margin: auto;
+      color: rgba(1,42,74,0.9);
+    }
+    nav {
+      background-color: var(--dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    nav .nav-left { display:flex; align-items:center; gap:8px; }
+    nav .nav-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    /* fake search input in nav */
+    #navSearch { padding:8px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:white; min-width:180px; }
+    #navSearch::placeholder { color: rgba(255,255,255,0.7); }
+    #navSearchBtn { padding:8px 10px; border-radius:6px; border:none; background:var(--primary); color:white; cursor:pointer; font-weight:700; }
+    /* search results dropdown */
+    #searchResults { position:absolute; left:16px; top:60px; background:white; color:var(--dark); border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,0.12); max-width:360px; width:calc(100% - 32px); z-index:70; display:none; overflow:hidden; }
+    #searchResults .item { padding:10px 12px; border-bottom:1px solid #f1f1f1; cursor:pointer; }
+    #searchResults .item:last-child{ border-bottom:none; }
+    #searchResults .item:hover { background:#f7fbff; }
+    nav button {
+      background-color: #fff;
+      color: var(--dark);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    nav button:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+    section {
+      display: none;
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px;
+      background: white;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    body.dark-mode section {
+      background: #1e1e1e;
+      box-shadow: none;
+    }
+    section.active {
+      display: block;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .info-section {
+      background: #caf0f8;
+      padding: 50px 20px;
+      text-align: center;
+    }
+    .info-section h2 {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+    /* Assistant section centering */
+    #assistant { max-width: 1100px; margin: 20px auto; padding: 20px; }
+    #assistant h2 { text-align: center; margin: 0 0 12px; font-size: 28px; color: var(--dark); }
+    #assistant .chat-container { max-width: 800px; margin: 0 auto; }
+    /* Chat UI styles */
+    .chat-container { max-width:700px; margin:20px auto; text-align:left; }
+    .chat-box { height:260px; overflow:auto; padding:12px; background:#ffffff; border-radius:12px; border:1px solid #e6f7ff; box-shadow:0 6px 18px rgba(3,57,100,0.04); display:flex; flex-direction:column; gap:8px; }
+    .chat-box::-webkit-scrollbar { height:8px; width:8px; }
+    .chat-box::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius:8px; }
+    .input-area { display:flex; gap:8px; margin-top:12px; }
+    #userInput { flex:1; padding:10px 14px; border-radius:10px; border:1px solid #cfeefc; outline:none; }
+    #userInput:focus { box-shadow:0 0 0 4px rgba(0,119,182,0.08); }
+    #sendBtn { background:var(--primary); color:white; border:none; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:700; }
+    .sample-btn { background:#eef9ff; border:1px solid #cfeefc; padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .user-msg, .ai-msg { padding:10px 12px; border-radius:12px; max-width:85%; line-height:1.3; }
+    .user-msg { background:linear-gradient(90deg,#e6f7ff,#d9f0ff); align-self:flex-end; color:#012a4a; }
+    .ai-msg { background:linear-gradient(90deg,#f8fbff,#eef7ff); align-self:flex-start; color:#012a4a; box-shadow:0 2px 6px rgba(2,45,75,0.04); }
+    .ai-msg.error { background:#fff6f6; color:#9a1a1a; }
+    body.dark-mode .chat-box { background:#121212; border:1px solid rgba(255,255,255,0.04); }
+    body.dark-mode #userInput { background:#1e1e1e; border:1px solid rgba(255,255,255,0.06); color:#eee; }
+    body.dark-mode .user-msg { background:linear-gradient(90deg,#12303f,#0d3746); color:#fff; }
+    body.dark-mode .ai-msg { background:linear-gradient(90deg,#0f2a3a,#142d3f); color:#fff; }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+      width: 30%;
+      min-width: 250px;
+      margin: 10px;
+      text-align: center;
+    }
+    #map,
+    #branch-map,
+    #future-map {
+      height: 400px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    .feature-boxes {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 40px;
+    }
+    .feature {
+      background: #f1f1f1;
+      border-radius: 10px;
+      padding: 20px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .feature i {
+      font-size: 36px;
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+    .form-box {
+      max-width: 600px;
+      margin: 30px auto;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+    .dark-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      z-index: 100;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .gallery-section {
+    max-width: 1000px;
+    margin: 50px auto;
+    text-align: center;
+  }
+  .swiper {
+    width: 100%;
+    height: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .faq-section {
+    max-width: 800px;
+    margin: 40px auto;
+  }
+  .faq-item {
+    background: #fff;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  .faq-question {
+    padding: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #0077b6;
+    color: white;
+    border-radius: 10px 10px 0 0;
+  }
+  .faq-answer {
+    padding: 15px;
+    display: none;
+    background: #f1f1f1;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .counters {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .counter-box {
+    text-align: center;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 200px;
+  }
+  .counter-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #0077b6;
+  }
+  
+/* -------- 3D & Glass Effect қосымша стильдер -------- */
+body {
+  perspective: 1200px;
+}
+
+section {
+  transform-style: preserve-3d;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.feature {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 30px;
+  width: 280px;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transform-style: preserve-3d;
+}
+
+  .feature-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 10px 14px;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #ffffffcc;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 600;
+  }
+  .feature-btn:hover { background: #f0f8ff; }
+
+.feature:hover {
+  transform: rotateY(10deg) scale(1.05);
+  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+}
+
+nav button:hover {
+  transform: translateY(-2px);
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+section.active {
+  animation: fadeIn 0.6s ease-in-out;
+}
+</style>
+</head>
+<body>
+  <button class="dark-toggle" onclick="toggleDark()"><i class="fas fa-moon"></i></button>
+  <header class="hero">
+    <h1>Маңғыстау Жұмыс Нарығы 2025-2055</h1>
+    <p>Аймақтағы еңбек нарығының өзгерістерін және жұмыс орындарының даму келешегін зерттеңіз</p>
+  </header>
+  <nav>
+    <div class="nav-left">
+      <input id="navSearch" type="text" placeholder="Іздеу..." />
+      <button id="navSearchBtn">Іздеу</button>
+    </div>
+    <div class="nav-right">
+      <button onclick="showSection('home')">Басты бет</button>
+      <button onclick="showSection('charts')">Графиктер</button>
+      <button onclick="showSection('maps')">Карталар</button>
+      <button onclick="showSection('features')">Мүмкіндіктер</button>
+      <button onclick="showSection('assistant')">Көмекші AI</button>
+      <button onclick="showSection('feedback')">Пікір қалдыру</button>
+      <button onclick="showSection('investors')">Инвесторларға</button>
+    </div>
+    <div id="searchResults" aria-hidden="true"></div>
+  </nav>
+  <section id="investors">
+    <h2 style="text-align:center; margin-bottom: 20px;">Инвесторларға арналған ақпарат</h2>
+    <p style="text-align:center; max-width:800px; margin:auto;">
+      Маңғыстау аймағы – еңбек нарығы мен кадрлар әлеуеті жоғары, инвестициялық жобаларды іске асыру үшін қолайлы өңір. 
+      Бұл портал арқылы сіз қажетті жұмыс күші туралы нақты мәлімет алып, аймақтық сұранысты ескере отырып, өз жобаларыңызды тиімді жоспарлай аласыз.
+    </p>
+    
+    <div class="feature-boxes" style="margin-top:40px;">
+      <div class="feature">
+        <i class="fas fa-lightbulb"></i>
+        <h4>Инвестициялық мүмкіндіктер</h4>
+        <p>Әлеуетті жобалар мен салалар тізімі, өсім қарқыны бойынша.</p>
+        <div style="margin-top:12px; text-align:center;">
+          <button onclick="window.open('investments.html','_blank')" style="padding:10px 14px; border-radius:8px; border:none; background:#0b6fa4; color:#fff; cursor:pointer; font-weight:700;">Толығырақ</button>
+        </div>
+      </div>
+      <div class="feature">
+        <i class="fas fa-users"></i>
+        <h4>Кадрлар базасы</h4>
+        <div id="investor-comments" style="margin-top: 30px;">
+          <h3>Пайдаланушы пікірлері</h3>
+          <ul id="commentList" style="list-style:none; padding-left:0;"></ul>
+        </div>
+        <!-- Кадрлар базасы ішіне (investors бөлімінде) осыны қой -->
+<div id="kadrlarSection">
+  <button onclick="openKadrlarComments()" style="margin-top:15px; padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">
+    Пікірлерді көру
+  </button>
+</div>
+
+<!-- Жаңа бет ретінде ашылатын бөлік -->
+<div id="kadrlarCommentsPage" style="display:none; padding:30px; max-width:800px; margin:30px auto; background:white; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1);">
+  <h3 style="text-align:center;">Кадрлар базасына қалдырылған пікірлер</h3>
+  <ul id="kadrlarCommentList" style="list-style:none; padding:0; margin-top:20px;"></ul>
+  <div style="text-align:center; margin-top:20px;">
+    <button onclick="closeKadrlarComments()" style="padding:10px 20px; background:#555; color:white; border:none; border-radius:5px;">Артқа қайту</button>
+  </div>
+</div>
+
+       
+      </div>
+      <div class="feature">
+        <i class="fas fa-handshake"></i>
+        <h4>Ынтымақтастық</h4>
+        <p>Жергілікті билікпен және оқу орындарымен серіктестік мүмкіндігі.</p>
+        <div style="margin-top:12px; text-align:center;">
+          <button onclick="window.open('partners.html','_blank')" style="padding:10px 14px; border-radius:8px; border:none; background:var(--primary); color:#fff; cursor:pointer; font-weight:700;">Толығырақ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  <section id="home" class="active">
+    
+  
+    <!-- Осы жерге жылжытасыз: -->
+  
+    <div class="info-section">
+      <h2>Неліктен бұл жоба маңызды?</h2>
+      <p>Аймақтағы экономикалық өсімді болжау үшін еңбек нарығының жағдайын білу өте маңызды. Бұл портал жұмыс іздеушілер, сарапшылар мен инвесторлар үшін маңызды деректерді ұсынады.</p>
+    
+
+<link rel="stylesheet" href="/css/site.css" />
+<!-- Inline fake-AI script: local, no server calls -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sendBtn = document.getElementById('sendBtn');
+  const userInput = document.getElementById('userInput');
+  const chatBox = document.getElementById('chatBox');
+  const TYPING_SPEED_MS = 20; // ms per character (adjustable)
+
+  function escapeHtml(unsafe) {
+    return String(unsafe)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function appendUser(text) {
+    chatBox.innerHTML += `<div class="user-msg">👤 ${escapeHtml(text)}</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function appendAi(text) {
+    // Create a message container and a span for progressive typing.
+    const wrapper = document.createElement('div');
+    wrapper.className = 'ai-msg';
+    // Add the bot emoji as plain text and an empty span that will receive characters
+    wrapper.appendChild(document.createTextNode('🤖 '));
+    const contentSpan = document.createElement('span');
+    wrapper.appendChild(contentSpan);
+    chatBox.appendChild(wrapper);
+    // Ensure we scroll to bottom as typing proceeds
+    chatBox.scrollTop = chatBox.scrollHeight;
+    // Start typing animation (text is treated as plain text to avoid HTML injection)
+    typeTextNode(contentSpan, text, TYPING_SPEED_MS);
+  }
+
+  function typeTextNode(el, text, msPerChar) {
+    const textNode = document.createTextNode('');
+    el.appendChild(textNode);
+    let i = 0;
+    const len = text.length;
+    // Small adaptive delay for long responses
+    const initialDelay = Math.min(600, 80 + Math.floor(len / 2));
+    setTimeout(() => {
+      const timer = setInterval(() => {
+        textNode.nodeValue += text.charAt(i);
+        i += 1;
+        // keep scrolled to bottom while typing
+        chatBox.scrollTop = chatBox.scrollHeight;
+        if (i >= len) clearInterval(timer);
+      }, msPerChar);
+    }, initialDelay);
+  }
+
+  // Canned Q&A (5 questions) + short sector replies
+  function localAnswer(qRaw) {
+    const q = (qRaw || '').toLowerCase().trim();
+
+    // Short sector replies (5-10 words)
+    const shortMap = [
+      { keys: ['ит', 'it', 'айти'], reply: 'IT — бағдарламашылар мен жүйе әкімшілеріне сұраныс жоғары.' },
+      { keys: ['инженер', 'инженерия', 'инж'], reply: 'Инженерия — жобалау және техникалық мамандар қажет.' },
+      { keys: ['туризм', 'турист', 'қонақжай'], reply: 'Туризм — гидтер мен қонақүй қызметкерлері сұраныста.' },
+      { keys: ['мұнай', 'газ', 'мұнай-газ'], reply: 'Мұнай-газ — техника және қызмет көрсету мамандар қажет.' },
+      { keys: ['логист', 'логистика', 'тасымал'], reply: 'Логистика — операторы мен тасымалдаушыларға сұраныс бар.' },
+      { keys: ['агро', 'ауыл', 'ауыл шаруашылығы'], reply: 'Агро — дала мамандары мен техникалық қолдау қажет.' }
+    ];
+
+    for (const item of shortMap) {
+      for (const k of item.keys) {
+        if (q === k || q.includes(k) || q.startsWith(k)) return item.reply;
+      }
+    }
+
+    // Fallback longer canned answers
+    const canned = [
+      { keys: ['маңғыстауда қандай жұмыстар бар', 'маңғыстауда қандай жұмыстар бар?','қандай жұмыстар бар'], reply: 'Маңғыстауда жиі кездесетін жұмыс түрлері: мұнай-газ инженерлері, шебер-механиктер, жобалау инженерлері, full-stack әзірлеушілер, логистика және тасымалдау мамандары, туризм қызметкерлері және агро-өнеркәсіп персоналы.' },
+      { keys: ['қай салаларда сұраныс бар', 'қай салаларда сұраныс бар?','сұраныс қандай салаларда'], reply: 'Негізгі сұраныс салалары: мұнай-газ, инженерия, IT, логистика және туризм. Әр салада техникалық және менеджмент мамандықтарына қажеттілік жоғары.' },
+      { keys: ['орташа жалақы қандай', 'орташа жалақы қандай?','жалақы қанша'], reply: 'Орташа айлық жалақы (шамамен): мұнай-газ — 900,000 KZT; IT — 800,000 KZT; инженерия — 650,000 KZT; логистика — 520,000 KZT; туризм — 380,000 KZT.' },
+      { keys: ['түлектердің жұмыспен қамтылуы қандай','түлектердің жұмысқа орналасу ықтималдығы қандай','түлектер қанша пайыз жұмысқа орналасады'], reply: 'Түлектердің жұмысқа орналасу ықтималдығы оқу орны мен мамандыққа байланысты: техникалық бағыттарда (инженерия, IT, мұнай-газ) 75-87% аралығында, гуманитарлық бағыттарда 50-60%.' },
+      { keys: ['қай қалаларда көп жұмыс бар','қайда көп жұмыс бар','қалаларда қайда жұмыс көп'], reply: 'Ең көп жұмыс орындары: Ақтау қаласы — энергетика, IT және логистика; қабылдау орталықтары мен индустриалдық аймақтар — мұнай-газ жұмыстары; ауылдық өңірлер — агро-сектор.' }
+    ];
+
+    for (const item of canned) {
+      for (const k of item.keys) {
+        if (q === k || q.startsWith(k) || q.includes(k)) return item.reply;
+      }
+    }
+
+    // keyword fallbacks
+    if (q.includes('технолог') || q.includes('ыңтал')) return 'IT және технологиялар — цифрлық дағдылар сұранысқа ие.';
+    if (q.includes('энергетик') || q.includes('энергия')) return 'Энергетика — инфрақұрылым және техникалық мамандар қажет.';
+
+    return 'Керемет сұрақ! Бұл сұраққа толық жауап беру үшін нақтырақ айтып берсеңіз болады (мысалы: "Қай салада жұмыс бар?" немесе "Орташа жалақы қандай?")';
+  }
+
+  function handleSend(qText) {
+    if (!qText || !qText.trim()) return;
+    appendUser(qText);
+    const ans = localAnswer(qText);
+    setTimeout(() => appendAi(ans), 500 + Math.random() * 700);
+  }
+
+  sendBtn.addEventListener('click', () => { handleSend(userInput.value); userInput.value = ''; });
+  userInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendBtn.click(); } });
+  document.querySelectorAll('.sample-btn').forEach(b => b.addEventListener('click', () => { const q = b.getAttribute('data-q') || ''; handleSend(q); }));
+});
+</script>
+
+
+    <div class="counters">
+      <div class="counter-box">
+        <div class="counter-number" data-target="35000">0</div>
+        <p>Жұмыс орны</p>
+      </div>
+      <div class="counter-box">
+        <div class="counter-number" data-target="500000">0</div>
+        <p>Орташа жалақы</p>
+      </div>
+      <div class="counter-box">
+        <div class="counter-number" data-target="5.2">0</div>
+        <p>Жұмыссыздық (%)</p>
+      </div>
+    </div>
+    <div class="gallery-section">
+      <h2>Салалар бойынша жұмыс бағыттары</h2>
+      <div class="swiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><img src="https://postupi.kz/uploads/images/-%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D0%BA%20(2).png" alt="Энергетика"></div>
+          <div class="swiper-slide"><img src="https://iticollege.edu/wp-content/uploads/2023/01/Information-Technology-School.jpg" alt="IT"></div>
+          <div class="swiper-slide"><img src="https://mvnu.edu/content/uploads/2024/04/Why-You-Should-Start-a-Career-in-Logistics-and-Supply-Chain-Management-scaled.jpeg" alt="Логистика"></div>
+          <div class="swiper-slide"><img src="https://iy.kommersant.ru/ISSUES.PHOTO/REGIONS/KRASNODAR_ONLINE/2025/02/07/%D0%BC%D0%BE%D0%BB%D0%BE%D0%B4%D0%B5%D0%B6%D1%8C_%D0%B0%D0%B3%D1%80%D0%BE.jpg" alt="Ауыл шаруашылығы"></div>
+          <div class="swiper-slide"><img src="https://globallycool.nl/cms2022/wp-content/uploads/2021/07/vecteezy_couple-of-tourist-come-to-visit-at-wat-phra-si-sanphet_14325932-scaled.jpg" alt="Туризм"></div>
+        </div>
+      </div>
+    </div>
+  
+    <div class="faq-section">
+      <h2>Жиі қойылатын сұрақтар</h2>
+      <div class="faq-item">
+        <div class="faq-question">Жалақы қалай есептеледі?</div>
+        <div class="faq-answer">Орташа айлық статистикалық деректер негізінде есептеледі (500,000 KZT).</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Жұмыссыздық деңгейі қайдан алынады?</div>
+        <div class="faq-answer">Ұлттық статистика бюросы мен жергілікті әкімдік мәліметтерінен.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Бұл сайт кімге арналған?</div>
+        <div class="faq-answer">Жұмыс іздеушілерге, инвесторларға және сарапшыларға арналған.</div>
+      </div>
+    </div>
+  
+    
+  
+  </section>
+  
+  <section id="charts">
+    <h2>Жұмыс орындарының өсу динамикасы</h2>
+    <div style="position:relative; height:280px; margin-bottom:20px;">
+      <canvas id="jobChart"></canvas>
+    </div>
+    <h2 style="margin-top:20px">Маңғыстаудағы түлектер саны</h2>
+    <div style="position:relative; height:280px; margin-bottom:10px;">
+      <canvas id="graduatesChart"></canvas>
+    </div>
+  </section>
+  <section id="maps">
+    <h2>Жұмыс орындарының орналасуы</h2>
+    <div id="map"></div>
+    <h2>Жұмыс іздеу филиалдары</h2>
+    <div id="branch-map"></div>
+    <h2>Болашақ жұмыс орындары және түлектердің жұмысқа орналасу мүмкіндігі</h2>
+    <div id="future-map"></div>
+  </section>
+  <section id="features">
+    <h2 style="text-align:center; margin-bottom:20px">Порталдың қосымша мүмкіндіктері</h2>
+    <div class="feature-boxes">
+      <div class="feature" onclick="toggleFeature(this)">
+        <i class="fas fa-chart-line"></i>
+        <h4>Талдау құралдары</h4>
+        <p>Деректерді визуализациялау арқылы нақты шешімдер қабылдауға көмектеседі.</p>
+        <div class="feature-details" style="display:none; margin-top:10px; text-align:left;">
+          <ul>
+            <li>AI негізінде болжамдар жасау;</li>
+            <li>Аймақтық трендтерді көру;</li>
+            <li>Графиктер мен статистика арқылы шешім қабылдау.</li>
+          </ul>
+        </div>
+      </div>
+  
+      <div class="feature" onclick="toggleFeature(this)">
+        <i class="fas fa-graduation-cap"></i>
+        <h4>Білім мен жұмыс байланысы</h4>
+        <p>Түлектердің жұмысқа орналасу ықтималдығын көруге мүмкіндік береді.</p>
+        <div class="feature-details" style="display:none; margin-top:10px; text-align:left;">
+          <div id="schoolStats" style="display:none; margin-bottom:10px; padding:10px; background:rgba(255,255,255,0.95); border-radius:6px; color:#012a4a;">
+            Қысқаша: Жұмыспен қамту көрсеткіші жоғары оқу орындары – инженерия, мұнай-газ және ІТ бағыттары бойынша түлектердің сұранысы жоғары.
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="feature-btn" onclick="window.open('schools.html','_blank')">Қай оқу орнын бітіргендердің жұмыспен қамтылуы жоғары</button>
+            <button class="feature-btn" onclick="window.open('demand.html','_blank')">Мамандықтар бойынша сұраныс</button>
+            <button class="feature-btn" onclick="window.open('graduates.html','_blank')">Сала бойынша түлектер статистикасы</button>
+          </div>
+        </div>
+      </div>
+  
+      <div class="feature" onclick="toggleFeature(this)">
+        <i class="fas fa-globe"></i>
+        <h4>Интерактивті карталар</h4>
+        <p>Аймақтағы жұмыс орындарының географиялық таралуын көрсетеді.</p>
+        <div class="feature-details" style="display:none; margin-top:10px; text-align:left;">
+          <ul>
+            <li>Салаларға байланысты карта белгілері;</li>
+            <li><a href="branches.html" target="_blank" style="text-decoration:none; color:inherit;">Филиалдар мен жұмыс орталықтары</a></li>
+
+            <li><a href="future-map.html" target="_blank" style="text-decoration:none; color:inherit;">Болашақ жобалардың картадағы көрінісі.</a></li>
+
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Assistant section (moved out of #home so showSection can display it) -->
+  <section id="assistant">
+    <h2>Маңғыстау Жұмыс Нарығы 2025–2055 (AI)</h2>
+    <div class="chat-container">
+      <div id="chatBox" class="chat-box"></div>
+
+      <div class="input-area">
+        <input id="userInput" type="text" placeholder="Сұрағыңды жаз..." />
+        <button id="sendBtn">Жіберу</button>
+      </div>
+
+      <!-- Quick example questions for the AI (click to ask) -->
+      <div class="chat-samples" style="max-width:700px; margin:12px 0 0; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="sample-btn" data-q="Маңғыстауда қандай жұмыстар бар">Маңғыстауда қандай жұмыстар бар</button>
+        <button class="sample-btn" data-q="Қай салаларда сұраныс бар">Қай салаларда сұраныс бар</button>
+        <button class="sample-btn" data-q="Орташа жалақы қандай">Орташа жалақы қандай</button>
+        <button class="sample-btn" data-q="Түлектердің жұмыспен қамтылуы қандай">Түлектердің жұмыспен қамтылуы қандай</button>
+        <button class="sample-btn" data-q="Қай қалаларда көп жұмыс бар">Қай қалаларда көп жұмыс бар</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="feedback">
+    <h2 style="text-align:center">Пікір қалдыру</h2>
+    <div class="form-box">
+      <input type="text" id="nameInput" placeholder="Атыңыз" />
+<textarea rows="5" id="commentInput" placeholder="Пікіріңіз"></textarea>
+<button onclick="submitComment()" style="padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">Жіберу</button>
+
+    </div>
+  </section>
+  <!-- Gallery -->
+
+  
+  <!-- FAQ -->
+
+  
+  <!-- Counters -->
+  
+  
+  <footer>
+    <p>&copy; 2025 Маңғыстау Жұмыс Нарығы | Байланыс: info@mangystau.kz</p>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      // Initialize maps when maps section is shown
+      if (id === 'maps') {
+        initMaps();
+      }
+      // Initialize charts when charts section is shown (fix Chart.js sizing when hidden initially)
+      if (id === 'charts') {
+        initCharts();
+      }
+      // When assistant is shown, focus the input for quick typing
+      if (id === 'assistant') {
+        setTimeout(() => {
+          const aiInput = document.getElementById('userInput');
+          if (aiInput) aiInput.focus();
+        }, 100);
+      }
+    }
+    // NAV search (fake) - focus/perform search and show clickable results
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('navSearch');
+      const searchBtn = document.getElementById('navSearchBtn');
+      const results = document.getElementById('searchResults');
+
+      function hideResults() {
+        if (results) { results.style.display = 'none'; results.setAttribute('aria-hidden','true'); results.innerHTML = ''; }
+      }
+
+      function performSearch(q) {
+        if (!q || q.trim().length < 2) {
+          results.innerHTML = '<div class="item">2 немесе одан көп таңба енгізіңіз</div>';
+          results.style.display = 'block';
+          results.setAttribute('aria-hidden','false');
+          return;
+        }
+        const text = q.toLowerCase();
+        const elements = Array.from(document.querySelectorAll('h1,h2,h3,p,a,button'));
+        const hits = elements.filter(el => el.textContent && el.textContent.toLowerCase().includes(text));
+        if (!hits.length) {
+          results.innerHTML = '<div class="item">Нәтиже табылмады</div>';
+          results.style.display = 'block';
+          results.setAttribute('aria-hidden','false');
+          return;
+        }
+        results.innerHTML = hits.slice(0,8).map(el => {
+          const title = el.textContent.trim().replace(/\s+/g,' ');
+          return `<div class="item" data-target-index="${elements.indexOf(el)}">${title}</div>`;
+        }).join('');
+        results.style.display = 'block';
+        results.setAttribute('aria-hidden','false');
+      }
+
+      if (searchBtn) searchBtn.addEventListener('click', () => performSearch(searchInput.value));
+      if (searchInput) searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { performSearch(searchInput.value); } });
+
+      // click result -> scroll to element
+      results.addEventListener('click', (ev) => {
+        const item = ev.target.closest('.item');
+        if (!item) return;
+        // if it's the helper message, just hide
+        const idx = item.getAttribute('data-target-index');
+        if (idx === null) { hideResults(); return; }
+        const elements = Array.from(document.querySelectorAll('h1,h2,h3,p,a,button'));
+        const el = elements[Number(idx)];
+        if (el) {
+          // if element is inside a section, show that section
+          let parentSection = el.closest('section');
+          if (parentSection && parentSection.id) {
+            showSection(parentSection.id);
+          }
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          hideResults();
+        }
+      });
+
+      // hide on outside click
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('nav') && !e.target.closest('#searchResults')) hideResults();
+      });
+    });
+    function toggleDark() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    // Charts initialization (create charts only when visible)
+    let chartsInitialized = false;
+    function initCharts() {
+      if (chartsInitialized) return;
+      chartsInitialized = true;
+      // Job growth chart
+      const jobCtx = document.getElementById('jobChart').getContext('2d');
+      new Chart(jobCtx, {
+        type: 'line',
+        data: {
+          labels: [2025, 2030, 2035, 2040, 2045, 2050, 2055],
+          datasets: [{
+            label: 'Жұмыс орындары саны',
+            data: [35000, 40000, 47000, 55000, 63000, 72000, 82000],
+            borderColor: 'blue',
+            backgroundColor: 'rgba(0,119,182,0.2)',
+            borderWidth: 2
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } } }
+      });
+
+      // Graduates chart
+      const gradCtx = document.getElementById('graduatesChart').getContext('2d');
+      new Chart(gradCtx, {
+        type: 'bar',
+        data: {
+          labels: [2025, 2030, 2035, 2040, 2045, 2050, 2055],
+          datasets: [{
+            label: 'Түлектер саны',
+            data: [5000, 5500, 6000, 6800, 7500, 8200, 9000],
+            backgroundColor: 'rgba(255,99,132,0.5)',
+            borderColor: 'rgba(255,99,132,1)',
+            borderWidth: 1
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } } }
+      });
+    }
+
+    // Lazy-load maps when the maps section becomes visible
+    let mapsInitialized = false;
+    function initMaps() {
+      if (mapsInitialized) return;
+      mapsInitialized = true;
+      
+      // Main map: job locations by sector
+      const map = L.map('map').setView([43.65, 51.15], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      L.marker([43.65, 51.15]).addTo(map).bindPopup('Ақтау - Энергетика').openPopup();
+      L.marker([43.66, 51.14]).addTo(map).bindPopup('Ақтау - IT секторы');
+      L.marker([43.67, 51.16]).addTo(map).bindPopup('Ақтау - Логистика');
+      L.marker([43.64, 51.18]).addTo(map).bindPopup('Ақтау - Ауыл шаруашылығы');
+      L.marker([43.68, 51.19]).addTo(map).bindPopup('Ақтау - Туризм');
+      setTimeout(() => map.invalidateSize(), 100);
+      
+      // Branch map: job centers
+      const branchMap = L.map('branch-map').setView([43.65, 51.15], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(branchMap);
+      L.marker([43.66, 51.17]).addTo(branchMap).bindPopup('Ақтау Жұмыс орталығы').openPopup();
+      L.marker([43.67, 51.13]).addTo(branchMap).bindPopup('Ақтау Еңбек Биржасы');
+      L.marker([43.64, 51.15]).addTo(branchMap).bindPopup('Ақтау Жұмыс Қызметтері');
+      setTimeout(() => branchMap.invalidateSize(), 100);
+      
+      // Future map: opportunity zones
+      const futureMap = L.map('future-map').setView([43.65, 51.15], 8);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(futureMap);
+      L.marker([43.65, 51.15]).addTo(futureMap).bindPopup('Энергетика - 55%').openPopup();
+      L.marker([43.66, 51.14]).addTo(futureMap).bindPopup('IT - 75%');
+      L.marker([43.67, 51.16]).addTo(futureMap).bindPopup('Логистика - 70%');
+      L.marker([43.64, 51.18]).addTo(futureMap).bindPopup('Ауыл шаруашылығы - 60%');
+      L.marker([43.68, 51.19]).addTo(futureMap).bindPopup('Туризм - 65%');
+      L.marker([43.63, 51.20]).addTo(futureMap).bindPopup('Мұнай-газ - 30%');
+      setTimeout(() => futureMap.invalidateSize(), 100);
+    }
+
+    new Swiper('.swiper', { loop: true, autoplay: { delay: 3000 } });
+
+  // FAQ toggle
+  document.querySelectorAll('.faq-question').forEach(q => {
+    q.addEventListener('click', () => {
+      const answer = q.nextElementSibling;
+      answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+    });
+  });
+
+  // Counter animation
+  document.addEventListener("DOMContentLoaded", () => {
+    const counters = document.querySelectorAll('.counter-number');
+    counters.forEach(counter => {
+      const update = () => {
+        const targetAttr = counter.getAttribute('data-target');
+        const target = parseFloat(targetAttr.replace(',', '.')) || 0;
+        const count = parseFloat(counter.innerText) || 0;
+        const steps = 200;
+        const inc = target / steps;
+        if (Math.abs(count - target) > 0.0001) {
+          const next = count + inc;
+          // Егер мақсат ондық болса — бір ондыққа дейін көрсетеміз, басқаша — бүтін
+          if (target % 1 !== 0) {
+            counter.innerText = next >= target ? target.toFixed(1) : next.toFixed(1);
+          } else {
+            counter.innerText = Math.min(Math.ceil(next), target);
+          }
+          setTimeout(update, 20);
+        } else {
+          counter.innerText = (target % 1 !== 0) ? target.toFixed(1) : String(target);
+        }
+      };
+      update();
+    });
+  });
+  
+  function toggleFeature(el) {
+    const details = el.querySelector('.feature-details');
+    const allDetails = document.querySelectorAll('.feature-details');
+    allDetails.forEach(d => {
+      if (d !== details) d.style.display = 'none';
+    });
+    details.style.display = (details.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function submitComment() {
+  const name = document.getElementById('nameInput').value.trim();
+  const comment = document.getElementById('commentInput').value.trim();
+
+  if (!name || !comment) {
+    alert("Атыңыз бен пікіріңізді толтырыңыз.");
+    return;
+  }
+
+  const commentItem = document.createElement('li');
+  commentItem.style.padding = "10px";
+  commentItem.style.borderBottom = "1px solid #ccc";
+  commentItem.innerHTML = `<strong>${name}</strong>: ${comment}`;
+
+  // Кадрлар базасына арналған тізімге қосу
+  document.getElementById('kadrlarCommentList').appendChild(commentItem);
+
+  // Форманы тазалау
+  document.getElementById('nameInput').value = '';
+  document.getElementById('commentInput').value = '';
+
+  alert("Пікіріңіз сақталды! Оны Инвесторлар > Кадрлар базасынан көре аласыз.");
+}
+function openKadrlarComments() {
+  document.getElementById('kadrlarCommentsPage').style.display = 'block';
+  document.getElementById('kadrlarSection').style.display = 'none';
+}
+
+function closeKadrlarComments() {
+  document.getElementById('kadrlarCommentsPage').style.display = 'none';
+  document.getElementById('kadrlarSection').style.display = 'block';
+}
+
+function toggleSchoolStats() {
+  const el = document.getElementById('schoolStats');
+  if (!el) return;
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  // Smooth scroll into view when opening
+  if (el.style.display === 'block') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+
+  </script>
+</body>
+</html>

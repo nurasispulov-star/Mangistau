@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мамандықтар бойынша сұраныс</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f7fbff; color:#012a4a; padding:20px; }
+    header { text-align:center; margin-bottom:20px; }
+    .container { max-width:1000px; margin:0 auto; background:white; padding:20px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    table { width:100%; border-collapse:collapse; margin-top:18px; }
+    th, td { padding:10px 12px; border-bottom:1px solid #e6eef7; text-align:left; }
+    th { background:#f0f8ff; }
+    .back { display:inline-block; margin-top:10px; padding:8px 12px; background:#0077b6; color:white; border-radius:6px; text-decoration:none; }
+    .chart-wrap { width:100%; height:380px; margin-top:8px; }
+    @media (max-width:600px){ .chart-wrap{height:240px} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Мамандықтар бойынша сұраныс</h1>
+    <p>Аймақтағы салалар мен мамандықтарға деген сұраныстың мысал көрінісі.</p>
+  </header>
+  <div class="container">
+    <a class="back" href="/">← Басты бетке</a>
+
+    <div class="chart-wrap">
+      <canvas id="demandChart"></canvas>
+    </div>
+
+    <h3 style="margin-top:18px">Мысал кесте — мамандықтар бойынша сұраныс деңгейі</h3>
+    <table>
+      <thead>
+        <tr><th>Мамандық</th><th>Сала</th><th>Сұраныс деңгейі</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Мұнай-газ инженерлері</td><td>Энергетика</td><td>Жоғары</td></tr>
+        <tr><td>Жобалау инженерлері</td><td>Инженерия</td><td>Орта-Жоғары</td></tr>
+        <tr><td>Full-stack әзірлеушілер</td><td>IT</td><td>Жоғары</td></tr>
+        <tr><td>Логистика менеджерлері</td><td>Логистика</td><td>Орта</td></tr>
+        <tr><td>Агрономдар</td><td>Ауыл шаруашылығы</td><td>Төмен-Орта</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:12px; color:#33475b;">Ескерту: кестедегі мәндер мысал ретінде қойылған. Нағыз деректерді енгізу үшін API немесе CSV/DB жұптауын қосыңыз.</p>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('demandChart').getContext('2d');
+    const labels = ['Мұнай-газ','Инженерия','IT','Логистика','Ауыл шаруашылығы'];
+    const data = [95,78,92,60,45];
+    new Chart(ctx, {
+      type: 'horizontalBar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Сұраныс индексі (мысал)',
+          data,
+          backgroundColor: ['#0077b6','#0096c7','#00b4d8','#48cae4','#90e0ef'],
+          borderColor: '#036994',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        scales: { x: { beginAtZero:true, max:100 } },
+        responsive: true,
+        plugins: { legend: { display: false } }
+      }
+    });
+  </script>
+</body>
+</html>
